@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Festiva — Cultural Festival & Performance Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f0f14;
+      --card: #171a22;
+      --accent: #ff6b35;
+      --accent-2: #ffd166;
+      --text: #e9edf1;
+      --muted: #a9b1bd;
+      --success: #2ecc71;
+      --danger: #ff4d6d;
+      --info: #4db6ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background: radial-gradient(1200px 600px at 10% 0%, #1b2130 0%, var(--bg) 60%) fixed,
+                  url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><g fill="%23ffd166" opacity="0.08"><circle cx="40" cy="60" r="3"/><circle cx="180" cy="120" r="2"/><circle cx="260" cy="20" r="2"/></g></svg>') repeat;
+      color: var(--text);
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(23,26,34,0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #242836;
+    }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    .navbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: 0.4px;
+    }
+
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: conic-gradient(from 160deg at 50% 50%, var(--accent), var(--accent-2), #61e8a0, #4db6ff, var(--accent));
+      box-shadow: 0 0 0 2px #242836, 0 0 18px rgba(255, 209, 102, 0.35);
+    }
+
+    nav ul { list-style: none; display: flex; gap: 14px; padding: 0; margin: 0; }
+    nav a {
+      color: var(--text); text-decoration: none; font-weight: 600;
+      padding: 8px 12px; border-radius: 8px;
+    }
+    nav a:hover { background: #202434; }
+
+    .hero {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px;
+      padding: 26px 0 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 5vw, 42px);
+      line-height: 1.15;
+    }
+    .hero p { color: var(--muted); margin: 0; }
+
+    .badge-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      font-size: 13px; padding: 6px 10px; border-radius: 999px;
+      background: #202434; border: 1px solid #2a3044; color: #cfd6df;
+    }
+
+    .cta-row { display: flex; gap: 12px; margin-top: 16px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #1a0e0a; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid #2a3044; }
+
+    .stat-card {
+      background: var(--card); border: 1px solid #242836; border-radius: 14px;
+      padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat {
+      background: #202434; border: 1px solid #2a3044; border-radius: 12px;
+      padding: 10px;
+    }
+    .stat .label { color: var(--muted); font-size: 12px; }
+    .stat .value { font-size: 20px; font-weight: 800; margin-top: 6px; }
+
+    main { padding: 10px 0 40px; }
+    .grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid #242836; border-radius: 14px;
+      padding: 14px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 20px; }
+    .card .desc { color: var(--muted); margin-bottom: 10px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+    .form-row-1 { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: #b8c0cc; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #2a3044;
+      background: #10131a; color: var(--text);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+
+    .small { font-size: 12px; color: var(--muted); }
+
+    .list {
+      border-top: 1px solid #242836; margin-top: 12px; padding-top: 12px;
+      display: grid; gap: 10px;
+    }
+    .item {
+      display: grid; gap: 10px; grid-template-columns: 1fr auto;
+      padding: 10px; border: 1px dashed #2a3044; border-radius: 12px; background: #121622;
+    }
+    .tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { background: #202434; border: 1px solid #2a3044; color: #cfd6df; padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+
+    .actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: #202434; border: 1px solid #2a3044; color: #cfd6df;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .icon-btn:hover { border-color: #3a4360; }
+
+    .inline {
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    .divider { height: 1px; background: #242836; margin: 8px 0; }
+
+    footer {
+      margin-top: 30px; padding: 20px 0; border-top: 1px solid #242836;
+      color: var(--muted);
+    }
+
+    /* Toasts */
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 50;
+      display: grid; gap: 8px; width: min(380px, 90vw);
+    }
+    .toast .msg {
+      background: #10131a; border: 1px solid #2a3044;
+      padding: 10px 12px; border-radius: 12px;
+      display: flex; align-items: center; gap: 10px;
+      color: #cfd6df;
+    }
+    .msg.success { border-color: #2ecc71; }
+    .msg.error { border-color: #ff4d6d; }
+    .msg.info { border-color: #4db6ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="navbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>Festiva</div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="#schedule">Schedule</a></li>
+            <li><a href="#artists">Artists</a></li>
+            <li><a href="#venues">Venues</a></li>
+            <li><a href="#resources">Resources</a></li>
+            <li><a href="#engagement">Audience</a></li>
+            <li><a href="#evaluation">Evaluation</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div>
+          <h1>Plan, curate, and celebrate your cultural festival</h1>
+          <p>Build schedules, manage artists and venues, allocate resources, and capture audience feedback—everything in one place.</p>
+          <div class="badge-row">
+            <span class="badge">Multi-day scheduling</span>
+            <span class="badge">Artist roster</span>
+            <span class="badge">Venue mapping</span>
+            <span class="badge">Budget & logistics</span>
+            <span class="badge">Engagement tools</span>
+          </div>
+          <div class="cta-row">
+            <button class="btn btn-primary" id="demoSeed">Load demo data</button>
+            <button class="btn btn-outline" id="exportData">Export</button>
+            <button class="btn btn-outline" id="importData">Import</button>
+          </div>
+        </div>
+        <div class="stat-card" aria-label="Festival stats">
+          <div class="stat">
+            <div class="label">Events</div>
+            <div class="value" id="statEvents">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Artists</div>
+            <div class="value" id="statArtists">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Venues</div>
+            <div class="value" id="statVenues">0</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Scheduling -->
+    <section id="schedule" class="card">
+      <h2>Event scheduling</h2>
+      <p class="desc">Create and track performances across dates, times, and stages. Prevent conflicts and keep everything on-time.</p>
+
+      <div class="form-row-4">
+        <div>
+          <label>Event name</label>
+          <input type="text" id="eName" placeholder="Opening Ceremony" />
+        </div>
+        <div>
+          <label>Artist</label>
+          <input type="text" id="eArtist" placeholder="Artist or group" list="artistList" />
+          <datalist id="artistList"></datalist>
+        </div>
+        <div>
+          <label>Venue</label>
+          <input type="text" id="eVenue" placeholder="Main Stage" list="venueList" />
+          <datalist id="venueList"></datalist>
+        </div>
+        <div>
+          <label>Category</label>
+          <select id="eCategory">
+            <option value="music">Music</option>
+            <option value="dance">Dance</option>
+            <option value="theatre">Theatre</option>
+            <option value="literature">Literature</option>
+            <option value="film">Film</option>
+            <option value="art">Art</option>
+            <option value="food">Food</option>
+            <option value="workshop">Workshop</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-3">
+        <div>
+          <label>Date</label>
+          <input type="date" id="eDate" />
+        </div>
+        <div>
+          <label>Start time</label>
+          <input type="time" id="eStart" />
+        </div>
+        <div>
+          <label>End time</label>
+          <input type="time" id="eEnd" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Notes</label>
+          <textarea id="eNotes" placeholder="Program highlights, tech rider, MC script cues"></textarea>
+        </div>
+        <div>
+          <label>Tags</label>
+          <input type="text" id="eTags" placeholder="family-friendly, outdoor, free" />
+          <p class="small">Comma-separated</p>
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addEvent">Add event</button>
+        <button class="btn btn-outline" id="clearEventForm">Clear</button>
+        <span class="small" id="conflictMsg"></span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-row">
+        <div>
+          <label>Filter by date</label>
+          <input type="date" id="fDate" />
+        </div>
+        <div>
+          <label>Filter by category</label>
+          <select id="fCategory">
+            <option value="">All</option>
+            <option value="music">Music</option>
+            <option value="dance">Dance</option>
+            <option value="theatre">Theatre</option>
+            <option value="literature">Literature</option>
+            <option value="film">Film</option>
+            <option value="art">Art</option>
+            <option value="food">Food</option>
+            <option value="workshop">Workshop</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="list" id="eventList"></div>
+    </section>
+
+    <!-- Artists -->
+    <section id="artists" class="card">
+      <h2>Artist management</h2>
+      <p class="desc">Build your roster, track genres and contact info, and attach tech riders and availability.</p>
+
+      <div class="form-row-3">
+        <div>
+          <label>Artist name</label>
+          <input type="text" id="aName" placeholder="Kalakshetra Dance Ensemble" />
+        </div>
+        <div>
+          <label>Genre</label>
+          <input type="text" id="aGenre" placeholder="Classical dance / Contemporary / Folk" />
+        </div>
+        <div>
+          <label>Contact</label>
+          <input type="text" id="aContact" placeholder="email@artist.com / +91…" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Availability (date range)</label>
+          <input type="date" id="aAvailStart" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <input type="date" id="aAvailEnd" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Tech rider</label>
+          <textarea id="aRider" placeholder="Stage size, mics, monitors, lighting cues"></textarea>
+        </div>
+        <div>
+          <label>Notes</label>
+          <textarea id="aNotes" placeholder="Travel, accommodation, fee expectations"></textarea>
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addArtist">Add artist</button>
+        <button class="btn btn-outline" id="clearArtistForm">Clear</button>
+      </div>
+
+      <div class="list" id="artistListView"></div>
+    </section>
+
+    <!-- Venues -->
+    <section id="venues" class="card">
+      <h2>Venue coordination</h2>
+      <p class="desc">Track stages and spaces, capacities, facilities, and contact details. Avoid double-booking and plan logistics.</p>
+
+      <div class="form-row-3">
+        <div>
+          <label>Venue name</label>
+          <input type="text" id="vName" placeholder="Shilparamam Amphitheatre" />
+        </div>
+        <div>
+          <label>Capacity</label>
+          <input type="number" id="vCapacity" placeholder="500" />
+        </div>
+        <div>
+          <label>Contact</label>
+          <input type="text" id="vContact" placeholder="venue@host.com / +91…" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Facilities</label>
+          <input type="text" id="vFacilities" placeholder="AC, seating, green room, projector, sound" />
+        </div>
+        <div>
+          <label>Address</label>
+          <input type="text" id="vAddress" placeholder="City, area, landmark" />
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addVenue">Add venue</button>
+        <button class="btn btn-outline" id="clearVenueForm">Clear</button>
+      </div>
+
+      <div class="list" id="venueListView"></div>
+    </section>
+
+    <!-- Resources -->
+    <section id="resources" class="card">
+      <h2>Resource allocation</h2>
+      <p class="desc">Plan budgets and assign equipment, staff, and inventory to events. Keep spend visible and on target.</p>
+
+      <div class="form-row-4">
+        <div>
+          <label>Item</label>
+          <input type="text" id="rItem" placeholder="Lighting rig / Chairs / Security staff" />
+        </div>
+        <div>
+          <label>Assigned to (event)</label>
+          <input type="text" id="rEvent" placeholder="Event name" list="eventNameList" />
+          <datalist id="eventNameList"></datalist>
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input type="number" id="rQty" placeholder="10" />
+        </div>
+        <div>
+          <label>Estimated cost (₹)</label>
+          <input type="number" id="rCost" placeholder="5000" step="0.01" />
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addResource">Add resource</button>
+        <button class="btn btn-outline" id="clearResourceForm">Clear</button>
+      </div>
+
+      <div class="list" id="resourceListView"></div>
+
+      <div class="divider"></div>
+      <div class="inline">
+        <span class="small">Total estimated cost:</span>
+        <strong id="totalCost">₹0</strong>
+      </div>
+    </section>
+
+    <!-- Audience engagement -->
+    <section id="engagement" class="card">
+      <h2>Audience engagement</h2>
+      <p class="desc">Collect interest, RSVPs, and feedback. Identify what resonates and amplify it.</p>
+
+      <div class="form-row">
+        <div>
+          <label>Audience name</label>
+          <input type="text" id="uName" placeholder="Your name" />
+        </div>
+        <div>
+          <label>RSVP event</label>
+          <input type="text" id="uEvent" placeholder="Event name" list="eventNameList" />
+        </div>
+      </div>
+
+      <div class="form-row-3">
+        <div>
+          <label>Interest level</label>
+          <select id="uInterest">
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="uEmail" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label>Tickets requested</label>
+          <input type="number" id="uTickets" placeholder="2" />
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addAudience">Add RSVP</button>
+        <button class="btn btn-outline" id="clearAudienceForm">Clear</button>
+      </div>
+
+      <div class="list" id="audienceListView"></div>
+    </section>
+
+    <!-- Post-festival evaluation -->
+    <section id="evaluation" class="card">
+      <h2>Post-festival evaluation</h2>
+      <p class="desc">Gather feedback, rate events, and log learnings to improve next year’s festival.</p>
+
+      <div class="form-row">
+        <div>
+          <label>Event</label>
+          <input type="text" id="pEvent" placeholder="Event name" list="eventNameList" />
+        </div>
+        <div>
+          <label>Rating</label>
+          <select id="pRating">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-1">
+        <div>
+          <label>Feedback</label>
+          <textarea id="pFeedback" placeholder="What worked? What didn’t? Suggestions for next time"></textarea>
+        </div>
+      </div>
+
+      <div class="inline">
+        <button class="btn btn-primary" id="addPost">Add evaluation</button>
+        <button class="btn btn-outline" id="clearPostForm">Clear</button>
+      </div>
+
+      <div class="list" id="postListView"></div>
+    </section>
+
+    <footer class="wrap">
+      <div class="small">Made for cultural festivals and performance planners. Data saves to your browser.</div>
+    </footer>
+  </main>
+
+  <!-- Toasts -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // In-memory state with localStorage persistence
+    const state = {
+      events: JSON.parse(localStorage.getItem('festiva_events') || '[]'),
+      artists: JSON.parse(localStorage.getItem('festiva_artists') || '[]'),
+      venues: JSON.parse(localStorage.getItem('festiva_venues') || '[]'),
+      resources: JSON.parse(localStorage.getItem('festiva_resources') || '[]'),
+      audience: JSON.parse(localStorage.getItem('festiva_audience') || '[]'),
+      posts: JSON.parse(localStorage.getItem('festiva_posts') || '[]'),
+    };
+
+    const save = () => {
+      localStorage.setItem('festiva_events', JSON.stringify(state.events));
+      localStorage.setItem('festiva_artists', JSON.stringify(state.artists));
+      localStorage.setItem('festiva_venues', JSON.stringify(state.venues));
+      localStorage.setItem('festiva_resources', JSON.stringify(state.resources));
+      localStorage.setItem('festiva_audience', JSON.stringify(state.audience));
+      localStorage.setItem('festiva_posts', JSON.stringify(state.posts));
+      updateStats();
+      updateDatalists();
+      renderAll();
+    };
+
+    const toastEl = document.getElementById('toast');
+    const toast = (text, type='info') => {
+      const el = document.createElement('div');
+      el.className = 'msg ' + type;
+      el.textContent = text;
+      toastEl.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    };
+
+    // Utility: time overlap check
+    function timesOverlap(startA, endA, startB, endB) {
+      return startA < endB && startB < endA;
+    }
+
+    // Stats
+    function updateStats() {
+      document.getElementById('statEvents').textContent = state.events.length;
+      document.getElementById('statArtists').textContent = state.artists.length;
+      document.getElementById('statVenues').textContent = state.venues.length;
+      document.getElementById('totalCost').textContent = '₹' + (state.resources.reduce((s, r) => s + (Number(r.cost) || 0), 0)).toLocaleString('en-IN');
+    }
+
+    // Datalists for quick pick
+    function updateDatalists() {
+      const artistList = document.getElementById('artistList');
+      const venueList = document.getElementById('venueList');
+      const eventNameList = document.getElementById('eventNameList');
+      artistList.innerHTML = state.artists.map(a => `<option value="${escapeHtml(a.name)}"></option>`).join('');
+      venueList.innerHTML = state.venues.map(v => `<option value="${escapeHtml(v.name)}"></option>`).join('');
+      eventNameList.innerHTML = state.events.map(e => `<option value="${escapeHtml(e.name)}"></option>`).join('');
+    }
+
+    function escapeHtml(str='') {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;'}[s]));
+    }
+
+    // Render helpers
+    function renderEvents() {
+      const list = document.getElementById('eventList');
+      const fDate = document.getElementById('fDate').value;
+      const fCat = document.getElementById('fCategory').value;
+      const filtered = state.events.filter(e => {
+        const dateOk = fDate ? e.date === fDate : true;
+        const catOk = fCat ? e.category === fCat : true;
+        return dateOk && catOk;
+      }).sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+      list.innerHTML = filtered.map((e, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(e.name)}</strong>
+            <div class="small">On ${escapeHtml(e.date)} from ${escapeHtml(e.start)} to ${escapeHtml(e.end)} — ${escapeHtml(e.venue || 'TBD')}</div>
+            <div class="tags">
+              <span class="pill">${escapeHtml(e.category)}</span>
+              ${e.tags.filter(Boolean).map(t => `<span class="pill">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            ${e.notes ? `<div class="small">${escapeHtml(e.notes)}</div>` : ''}
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editEvent(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deleteEvent(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderArtists() {
+      const list = document.getElementById('artistListView');
+      list.innerHTML = state.artists.map((a, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(a.name)}</strong>
+            <div class="small">${escapeHtml(a.genre || 'Genre TBD')} — ${escapeHtml(a.contact || 'Contact TBD')}</div>
+            <div class="tags">
+              ${a.availStart && a.availEnd ? `<span class="pill">Avail: ${escapeHtml(a.availStart)} → ${escapeHtml(a.availEnd)}</span>` : ''}
+            </div>
+            ${a.rider ? `<div class="small">Rider: ${escapeHtml(a.rider)}</div>` : ''}
+            ${a.notes ? `<div class="small">Notes: ${escapeHtml(a.notes)}</div>` : ''}
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editArtist(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deleteArtist(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderVenues() {
+      const list = document.getElementById('venueListView');
+      list.innerHTML = state.venues.map((v, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(v.name)}</strong>
+            <div class="small">Capacity: ${escapeHtml(v.capacity || 'TBD')} — ${escapeHtml(v.contact || 'Contact TBD')}</div>
+            <div class="small">${escapeHtml(v.address || '')}</div>
+            <div class="tags">
+              ${String(v.facilities || '').split(',').filter(Boolean).map(f => `<span class="pill">${escapeHtml(f.trim())}</span>`).join('')}
+            </div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editVenue(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deleteVenue(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderResources() {
+      const list = document.getElementById('resourceListView');
+      list.innerHTML = state.resources.map((r, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(r.item)}</strong>
+            <div class="small">For: ${escapeHtml(r.event || 'General')} — Qty: ${escapeHtml(r.qty || '0')} — Est: ₹${escapeHtml(r.cost || '0')}</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editResource(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deleteResource(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAudience() {
+      const list = document.getElementById('audienceListView');
+      list.innerHTML = state.audience.map((u, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(u.name)}</strong>
+            <div class="small">Event: ${escapeHtml(u.event || '—')} — Interest: ${escapeHtml(u.interest || '—')} — Tickets: ${escapeHtml(u.tickets || '0')}</div>
+            <div class="small">${escapeHtml(u.email || '')}</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editAudience(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deleteAudience(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPosts() {
+      const list = document.getElementById('postListView');
+      list.innerHTML = state.posts.map((p, idx) => `
+        <div class="item">
+          <div>
+            <strong>${escapeHtml(p.event)} — ⭐ ${escapeHtml(p.rating)}</strong>
+            <div class="small">${escapeHtml(p.feedback || '')}</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" onclick="editPost(${idx})">Edit</button>
+            <button class="icon-btn" onclick="deletePost(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderEvents();
+      renderArtists();
+      renderVenues();
+      renderResources();
+      renderAudience();
+      renderPosts();
+    }
+
+    // Event actions
+    document.getElementById('addEvent').addEventListener('click', () => {
+      const name = document.getElementById('eName').value.trim();
+      const artist = document.getElementById('eArtist').value.trim();
+      const venue = document.getElementById('eVenue').value.trim();
+      const category = document.getElementById('eCategory').value;
+      const date = document.getElementById('eDate').value;
+      const start = document.getElementById('eStart').value;
+      const end = document.getElementById('eEnd').value;
+      const notes = document.getElementById('eNotes').value.trim();
+      const tags = document.getElementById('eTags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+      if (!name || !date || !start || !end) {
+        toast('Please enter event name, date, start, and end time.', 'error');
+        return;
+      }
+      if (start >= end) {
+        toast('End time must be after start time.', 'error');
+        return;
+      }
+
+      const conflict = state.events.some(e =>
+        e.date === date && e.venue === venue && timesOverlap(start, end, e.start, e.end)
+      );
+      document.getElementById('conflictMsg').textContent = conflict ? '⚠ Potential time conflict at this venue.' : '';
+
+      state.events.push({ name, artist, venue, category, date, start, end, notes, tags });
+      save();
+      toast('Event added', 'success');
+      clearEventForm();
+    });
+
+    function editEvent(idx) {
+      const e = state.events[idx];
+      document.getElementById('eName').value = e.name;
+      document.getElementById('eArtist').value = e.artist;
+      document.getElementById('eVenue').value = e.venue;
+      document.getElementById('eCategory').value = e.category;
+      document.getElementById('eDate').value = e.date;
+      document.getElementById('eStart').value = e.start;
+      document.getElementById('eEnd').value = e.end;
+      document.getElementById('eNotes').value = e.notes || '';
+      document.getElementById('eTags').value = (e.tags || []).join(', ');
+      state.events.splice(idx, 1);
+      save();
+      toast('Loaded event for editing. Save to re-add.', 'info');
+    }
+    function deleteEvent(idx) { state.events.splice(idx, 1); save(); toast('Event deleted', 'success'); }
+    function clearEventForm() {
+      ['eName','eArtist','eVenue','eDate','eStart','eEnd','eNotes','eTags'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('eCategory').value = 'music';
+      document.getElementById('conflictMsg').textContent = '';
+    }
+    document.getElementById('clearEventForm').addEventListener('click', clearEventForm);
+
+    // Artist actions
+    document.getElementById('addArtist').addEventListener('click', () => {
+      const name = document.getElementById('aName').value.trim();
+      const genre = document.getElementById('aGenre').value.trim();
+      const contact = document.getElementById('aContact').value.trim();
+      const availStart = document.getElementById('aAvailStart').value;
+      const availEnd = document.getElementById('aAvailEnd').value;
+      const rider = document.getElementById('aRider').value.trim();
+      const notes = document.getElementById('aNotes').value.trim();
+      if (!name) return toast('Artist name is required.', 'error');
+      state.artists.push({ name, genre, contact, availStart, availEnd, rider, notes });
+      save();
+      toast('Artist added', 'success');
+      clearArtistForm();
+    });
+    function editArtist(idx) {
+      const a = state.artists[idx];
+      document.getElementById('aName').value = a.name;
+      document.getElementById('aGenre').value = a.genre || '';
+      document.getElementById('aContact').value = a.contact || '';
+      document.getElementById('aAvailStart').value = a.availStart || '';
+      document.getElementById('aAvailEnd').value = a.availEnd || '';
+      document.getElementById('aRider').value = a.rider || '';
+      document.getElementById('aNotes').value = a.notes || '';
+      state.artists.splice(idx, 1);
+      save();
+      toast('Loaded artist for editing. Save to re-add.', 'info');
+    }
+    function deleteArtist(idx) { state.artists.splice(idx, 1); save(); toast('Artist deleted', 'success'); }
+    function clearArtistForm() {
+      ['aName','aGenre','aContact','aAvailStart','aAvailEnd','aRider','aNotes'].forEach(id => document.getElementById(id).value = '');
+    }
+    document.getElementById('clearArtistForm').addEventListener('click', clearArtistForm);
+
+    // Venue actions
+    document.getElementById('addVenue').addEventListener('click', () => {
+      const name = document.getElementById('vName').value.trim();
+      const capacity = document.getElementById('vCapacity').value.trim();
+      const contact = document.getElementById('vContact').value.trim();
+      const facilities = document.getElementById('vFacilities').value.trim();
+      const address = document.getElementById('vAddress').value.trim();
+      if (!name) return toast('Venue name is required.', 'error');
+      state.venues.push({ name, capacity, contact, facilities, address });
+      save();
+      toast('Venue added', 'success');
+      clearVenueForm();
+    });
+    function editVenue(idx) {
+      const v = state.venues[idx];
+      document.getElementById('vName').value = v.name;
+      document.getElementById('vCapacity').value = v.capacity || '';
+      document.getElementById('vContact').value = v.contact || '';
+      document.getElementById('vFacilities').value = v.facilities || '';
+      document.getElementById('vAddress').value = v.address || '';
+      state.venues.splice(idx, 1);
+      save();
+      toast('Loaded venue for editing. Save to re-add.', 'info');
+    }
+    function deleteVenue(idx) { state.venues.splice(idx, 1); save(); toast('Venue deleted', 'success'); }
+    function clearVenueForm() {
+      ['vName','vCapacity','vContact','vFacilities','vAddress'].forEach(id => document.getElementById(id).value = '');
+    }
+    document.getElementById('clearVenueForm').addEventListener('click', clearVenueForm);
+
+    // Resources
+    document.getElementById('addResource').addEventListener('click', () => {
+      const item = document.getElementById('rItem').value.trim();
+      const event = document.getElementById('rEvent').value.trim();
+      const qty = Number(document.getElementById('rQty').value || 0);
+      const cost = Number(document.getElementById('rCost').value || 0);
+      if (!item) return toast('Resource item is required.', 'error');
+      state.resources.push({ item, event, qty, cost });
+      save();
+      toast('Resource added', 'success');
+      clearResourceForm();
+    });
+    function editResource(idx) {
+      const r = state.resources[idx];
+      document.getElementById('rItem').value = r.item;
+      document.getElementById('rEvent').value = r.event || '';
+      document.getElementById('rQty').value = r.qty || 0;
+      document.getElementById('rCost').value = r.cost || 0;
+      state.resources.splice(idx, 1);
+      save();
+      toast('Loaded resource for editing. Save to re-add.', 'info');
+    }
+    function deleteResource(idx) { state.resources.splice(idx, 1); save(); toast('Resource deleted', 'success'); }
+    function clearResourceForm() {
+      ['rItem','rEvent','rQty','rCost'].forEach(id => document.getElementById(id).value = '');
+    }
+    document.getElementById('clearResourceForm').addEventListener('click', clearResourceForm);
+
+    // Audience
+    document.getElementById('addAudience').addEventListener('click', () => {
+      const name = document.getElementById('uName').value.trim();
+      const event = document.getElementById('uEvent').value.trim();
+      const interest = document.getElementById('uInterest').value;
+      const email = document.getElementById('uEmail').value.trim();
+      const tickets = Number(document.getElementById('uTickets').value || 0);
+      if (!name) return toast('Audience name is required.', 'error');
+      state.audience.push({ name, event, interest, email, tickets });
+      save();
+      toast('RSVP added', 'success');
+      clearAudienceForm();
+    });
+    function editAudience(idx) {
+      const u = state.audience[idx];
+      document.getElementById('uName').value = u.name;
+      document.getElementById('uEvent').value = u.event || '';
+      document.getElementById('uInterest').value = u.interest || 'Medium';
+      document.getElementById('uEmail').value = u.email || '';
+      document.getElementById('uTickets').value = u.tickets || 0;
+      state.audience.splice(idx, 1);
+      save();
+      toast('Loaded RSVP for editing. Save to re-add.', 'info');
+    }
+    function deleteAudience(idx) { state.audience.splice(idx, 1); save(); toast('RSVP deleted', 'success'); }
+    function clearAudienceForm() {
+      ['uName','uEvent','uEmail','uTickets'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('uInterest').value = 'Medium';
+    }
+    document.getElementById('clearAudienceForm').addEventListener('click', clearAudienceForm);
+
+    // Post evaluations
+    document.getElementById('addPost').addEventListener('click', () => {
+      const event = document.getElementById('pEvent').value.trim();
+      const rating = document.getElementById('pRating').value;
+      const feedback = document.getElementById('pFeedback').value.trim();
+      if (!event) return toast('Event name is required.', 'error');
+      state.posts.push({ event, rating, feedback });
+      save();
+      toast('Evaluation added', 'success');
+      clearPostForm();
+    });
+    function editPost(idx) {
+      const p = state.posts[idx];
+      document.getElementById('pEvent').value = p.event;
+      document.getElementById('pRating').value = p.rating || '3';
+      document.getElementById('pFeedback').value = p.feedback || '';
+      state.posts.splice(idx, 1);
+      save();
+      toast('Loaded evaluation for editing. Save to re-add.', 'info');
+    }
+    function deletePost(idx) { state.posts.splice(idx, 1); save(); toast('Evaluation deleted', 'success'); }
+    function clearPostForm() {
+      ['pEvent','pFeedback'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('pRating').value = '3';
+    }
+    document.getElementById('clearPostForm').addEventListener('click', clearPostForm);
+
+    // Filters
+    document.getElementById('fDate').addEventListener('change', renderEvents);
+    document.getElementById('fCategory').addEventListener('change', renderEvents);
+
+    // Demo seed / import-export
+    document.getElementById('demoSeed').addEventListener('click', () => {
+      state.artists.push(
+        { name: 'Hyderabad Folk Troupe', genre: 'Folk Music', contact: 'folk@hyderabad.org', availStart: '2025-01-10', availEnd: '2025-01-20', rider: '2 mics, 1 dhol stand', notes: 'Local group' },
+        { name: 'Natyashastra Collective', genre: 'Classical Dance', contact: 'natyashastra@dance.in', availStart: '2025-01-12', availEnd: '2025-01-18', rider: 'Wooden stage, anklets mic', notes: 'Prefer evening slots' }
+      );
+      state.venues.push(
+        { name: 'Shilparamam Amphitheatre', capacity: 800, contact: 'admin@shilparamam.in', facilities: 'Seating, Green room, PA system, Lights', address: 'Madhapur, Hyderabad' },
+        { name: 'Ravindra Bharathi', capacity: 1200, contact: 'info@rb.telangana.in', facilities: 'AC, Seating, Stage, Projector', address: 'Saifabad, Hyderabad' }
+      );
+      state.events.push(
+        { name: 'Festiva Opening', artist: 'Hyderabad Folk Troupe', venue: 'Shilparamam Amphitheatre', category: 'music', date: '2025-01-15', start: '18:00', end: '19:30', notes: 'Chief guest remarks at 18:10', tags: ['outdoor','family'] },
+        { name: 'Classical Dance Night', artist: 'Natyashastra Collective', venue: 'Ravindra Bharathi', category: 'dance', date: '2025-01-16', start: '19:00', end: '21:00', notes: 'Interval at 20:00', tags: ['ticketed','indoor'] }
+      );
+      state.resources.push(
+        { item: 'LED Pars', event: 'Festiva Opening', qty: 12, cost: 12000 },
+        { item: 'Security Staff', event: 'Classical Dance Night', qty: 6, cost: 9000 }
+      );
+      state.audience.push(
+        { name: 'Aarav', event: 'Festiva Opening', interest: 'High', email: 'aarav@example.com', tickets: 4 },
+        { name: 'Diya', event: 'Classical Dance Night', interest: 'Medium', email: 'diya@example.com', tickets: 2 }
+      );
+      state.posts.push(
+        { event: 'Festiva Opening', rating: '4', feedback: 'Energetic start, great crowd engagement.' }
+      );
+      save();
+      toast('Demo data loaded', 'success');
+    });
+
+    document.getElementById('exportData').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'festiva-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Data exported', 'success');
+    });
+
+    document.getElementById('importData').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = () => {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.events && data.artists && data.venues) {
+              state.events = data.events || [];
+              state.artists = data.artists || [];
+              state.venues = data.venues || [];
+              state.resources = data.resources || [];
+              state.audience = data.audience || [];
+              state.posts = data.posts || [];
+              save();
+              toast('Data imported', 'success');
+            } else {
+              toast('Invalid data format.', 'error');
+            }
+          } catch (e) {
+            toast('Failed to import JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    });
+
+    // Initial render
+    updateStats();
+    updateDatalists();
+    renderAll();
+  </script>
+</body>
+</html>
